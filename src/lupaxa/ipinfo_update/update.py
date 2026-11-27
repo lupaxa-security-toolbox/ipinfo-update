@@ -43,12 +43,7 @@ def resolve_database(output: Path | None) -> Path:
     return DEFAULT_DATABASE
 
 
-def update_database(
-    database: Path,
-    token: str,
-    *,
-    timeout: float = DEFAULT_TIMEOUT,
-) -> None:
+def update_database(database: Path, token: str, *, timeout: float = DEFAULT_TIMEOUT) -> None:
     """Download the IPinfo Lite database and replace ``database``.
 
     The body is written beside the destination, then renamed into
@@ -76,17 +71,9 @@ def update_database(
     temp_path: Path | None = None
     written = 0
     try:
-        with requests.get(
-            DOWNLOAD_URL,
-            params={"token": token},
-            stream=True,
-            timeout=timeout,
-        ) as response:
+        with requests.get(DOWNLOAD_URL, params={"token": token}, stream=True, timeout=timeout) as response:
             response.raise_for_status()
-            with tempfile.NamedTemporaryFile(
-                dir=database.parent,
-                delete=False,
-            ) as temp_file:
+            with tempfile.NamedTemporaryFile(dir=database.parent, delete=False) as temp_file:
                 temp_path = Path(temp_file.name)
                 for chunk in response.iter_content(chunk_size=1024 * 1024):
                     if not chunk:

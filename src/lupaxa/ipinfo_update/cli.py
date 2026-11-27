@@ -7,13 +7,7 @@ import math
 import sys
 from pathlib import Path
 
-from .update import (
-    DEFAULT_TIMEOUT,
-    UpdateError,
-    resolve_database,
-    resolve_token,
-    update_database,
-)
+from .update import DEFAULT_TIMEOUT, UpdateError, resolve_database, resolve_token, update_database
 from .version import get_version
 
 
@@ -30,37 +24,11 @@ def _positive_timeout(value: str) -> float:
 
 def build_parser() -> argparse.ArgumentParser:
     """Build the ``ipinfo-update`` argument parser."""
-    parser = argparse.ArgumentParser(
-        description="Download the IPinfo Lite database for local tools.",
-    )
-    parser.add_argument(
-        "-t",
-        "--token",
-        default=None,
-        metavar="TOKEN",
-        help="IPinfo access token (default: IPINFO_TOKEN)",
-    )
-    parser.add_argument(
-        "-o",
-        "--output",
-        type=Path,
-        default=None,
-        metavar="PATH",
-        help="Database path (default: /var/lib/ipinfo/ipinfo_lite.mmdb, or IPINFO_DATABASE)",
-    )
-    parser.add_argument(
-        "--timeout",
-        type=_positive_timeout,
-        default=DEFAULT_TIMEOUT,
-        metavar="SECONDS",
-        help=f"HTTP timeout in seconds (default: {DEFAULT_TIMEOUT:g})",
-    )
-    parser.add_argument(
-        "-q",
-        "--quiet",
-        action="store_true",
-        help="Print nothing on success",
-    )
+    parser = argparse.ArgumentParser(description="Download the IPinfo Lite database for local tools.")
+    parser.add_argument("-t", "--token", default=None, metavar="TOKEN", help="IPinfo access token (default: IPINFO_TOKEN)")
+    parser.add_argument("-o", "--output", type=Path, default=None, metavar="PATH", help="Database path (default: /var/lib/ipinfo/ipinfo_lite.mmdb, or IPINFO_DATABASE)")
+    parser.add_argument("--timeout", type=_positive_timeout, default=DEFAULT_TIMEOUT, metavar="SECONDS", help=f"HTTP timeout in seconds (default: {DEFAULT_TIMEOUT:g})")
+    parser.add_argument("-q", "--quiet", action="store_true", help="Print nothing on success")
     parser.add_argument("--version", action="version", version=get_version())
     return parser
 

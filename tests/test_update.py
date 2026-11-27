@@ -9,12 +9,7 @@ from pathlib import Path
 import pytest
 import requests
 
-from lupaxa.ipinfo_update.update import (
-    UpdateError,
-    resolve_database,
-    resolve_token,
-    update_database,
-)
+from lupaxa.ipinfo_update.update import UpdateError, resolve_database, resolve_token, update_database
 
 
 class _Body:
@@ -66,10 +61,7 @@ def test_resolve_database_env_and_flag(monkeypatch: pytest.MonkeyPatch, tmp_path
     assert resolve_database(chosen) == chosen
 
 
-def test_update_database_replaces_file(
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path: Path,
-) -> None:
+def test_update_database_replaces_file(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """A successful download replaces the destination and is world-readable."""
     destination = tmp_path / "ipinfo_lite.mmdb"
     destination.write_bytes(b"old")
@@ -90,10 +82,7 @@ def test_update_database_replaces_file(
     assert list(tmp_path.iterdir()) == [destination]
 
 
-def test_update_database_keeps_existing_file_on_http_error(
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path: Path,
-) -> None:
+def test_update_database_keeps_existing_file_on_http_error(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """An HTTP error leaves the previous database in place."""
     destination = tmp_path / "ipinfo_lite.mmdb"
     destination.write_bytes(b"keep-me")
@@ -107,17 +96,11 @@ def test_update_database_keeps_existing_file_on_http_error(
     assert destination.read_bytes() == b"keep-me"
 
 
-def test_update_database_rejects_empty_body(
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path: Path,
-) -> None:
+def test_update_database_rejects_empty_body(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """An empty body is not installed."""
     destination = tmp_path / "ipinfo_lite.mmdb"
     destination.write_bytes(b"keep-me")
-    monkeypatch.setattr(
-        "lupaxa.ipinfo_update.update.requests.get",
-        lambda url, **kwargs: _Body(b""),
-    )
+    monkeypatch.setattr("lupaxa.ipinfo_update.update.requests.get", lambda url, **kwargs: _Body(b""))
     with pytest.raises(UpdateError, match="empty"):
         update_database(destination, "test-token")
     assert destination.read_bytes() == b"keep-me"
@@ -125,16 +108,10 @@ def test_update_database_rejects_empty_body(
     assert leftovers == []
 
 
-def test_update_database_creates_missing_parent(
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path: Path,
-) -> None:
+def test_update_database_creates_missing_parent(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """A missing destination directory is created before the file is written."""
     destination = tmp_path / "ipinfo" / "ipinfo_lite.mmdb"
-    monkeypatch.setattr(
-        "lupaxa.ipinfo_update.update.requests.get",
-        lambda url, **kwargs: _Body(b"mmdb-bytes"),
-    )
+    monkeypatch.setattr("lupaxa.ipinfo_update.update.requests.get", lambda url, **kwargs: _Body(b"mmdb-bytes"))
     update_database(destination, "test-token")
     assert destination.is_file()
     assert destination.read_bytes() == b"mmdb-bytes"

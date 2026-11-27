@@ -13,11 +13,7 @@ from lupaxa.ipinfo_update.cli import main
 from lupaxa.ipinfo_update.version import __version__
 
 
-def test_missing_token_exits_1(
-    monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture[str],
-    tmp_path: Path,
-) -> None:
+def test_missing_token_exits_1(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path) -> None:
     """A missing token is an error and does not create a database."""
     monkeypatch.delenv("IPINFO_TOKEN", raising=False)
     destination = tmp_path / "ipinfo_lite.mmdb"
@@ -27,36 +23,22 @@ def test_missing_token_exits_1(
     assert not destination.exists()
 
 
-def test_success_prints_path(
-    monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture[str],
-    tmp_path: Path,
-) -> None:
+def test_success_prints_path(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path) -> None:
     """A successful run prints the database path and exits zero."""
     destination = tmp_path / "ipinfo_lite.mmdb"
     monkeypatch.setenv("IPINFO_TOKEN", "test-token")
-    monkeypatch.setattr(
-        "lupaxa.ipinfo_update.cli.update_database",
-        lambda database, token, timeout: database.write_bytes(b"ok"),
-    )
+    monkeypatch.setattr("lupaxa.ipinfo_update.cli.update_database", lambda database, token, timeout: database.write_bytes(b"ok"))
     code = main(["--output", str(destination)])
     assert code == 0
     assert str(destination) in capsys.readouterr().out
     assert destination.read_bytes() == b"ok"
 
 
-def test_quiet_suppresses_success_line(
-    monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture[str],
-    tmp_path: Path,
-) -> None:
+def test_quiet_suppresses_success_line(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path) -> None:
     """``--quiet`` still updates the file and prints nothing."""
     destination = tmp_path / "ipinfo_lite.mmdb"
     monkeypatch.setenv("IPINFO_TOKEN", "test-token")
-    monkeypatch.setattr(
-        "lupaxa.ipinfo_update.cli.update_database",
-        lambda database, token, timeout: database.write_bytes(b"ok"),
-    )
+    monkeypatch.setattr("lupaxa.ipinfo_update.cli.update_database", lambda database, token, timeout: database.write_bytes(b"ok"))
     code = main(["--quiet", "--output", str(destination)])
     assert code == 0
     captured = capsys.readouterr()
@@ -64,10 +46,7 @@ def test_quiet_suppresses_success_line(
     assert captured.err == ""
 
 
-def test_token_flag_overrides_environment(
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path: Path,
-) -> None:
+def test_token_flag_overrides_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """``--token`` is the value passed to the download."""
     destination = tmp_path / "ipinfo_lite.mmdb"
     seen: dict[str, str] = {}
@@ -107,13 +86,7 @@ def test_module_invocation() -> None:
     src = str(Path(__file__).resolve().parents[1] / "src")
     current = env.get("PYTHONPATH", "")
     env["PYTHONPATH"] = src if not current else src + os.pathsep + current
-    proc = subprocess.run(
-        [sys.executable, "-m", "lupaxa.ipinfo_update", "--version"],
-        capture_output=True,
-        text=True,
-        check=False,
-        env=env,
-    )
+    proc = subprocess.run([sys.executable, "-m", "lupaxa.ipinfo_update", "--version"], capture_output=True, text=True, check=False, env=env)
     assert proc.returncode == 0, proc.stderr
     assert __version__ in (proc.stdout or "") + (proc.stderr or "")
 
